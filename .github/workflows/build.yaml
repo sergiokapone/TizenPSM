@@ -85,31 +85,24 @@ jobs:
             echo "NEW_CERT=1" >> $GITHUB_ENV
           fi
 
-      - name: Signing profile
-        env:
-          KEY_PW: ${{ secrets.TIZEN_AUTHOR_KEY_PW }}
-        run: |
-          mkdir -p "${GITHUB_WORKSPACE}/tizen-studio-data/profile"
-          ./tizen-studio/tools/ide/bin/tizen cli-config "profiles.path=${GITHUB_WORKSPACE}/tizen-studio-data/profile/profiles.xml"
-          cp .github/assets/profiles.xml "${GITHUB_WORKSPACE}/tizen-studio-data/profile/profiles.xml"
-          sed -i "s|\$GITHUB_WORKSPACE|${GITHUB_WORKSPACE}|g" "${GITHUB_WORKSPACE}/tizen-studio-data/profile/profiles.xml"
-          sed -i "s|\$KEY_PW|${KEY_PW}|g" "${GITHUB_WORKSPACE}/tizen-studio-data/profile/profiles.xml"
-
       - name: Build TizenPSM
         working-directory: tizenbrew-app/TizenBrew
         run: |
           ${GITHUB_WORKSPACE}/tizen-studio/tools/ide/bin/tizen build-web -e ".*" -e "node_modules/*" -e "package*.json" -e "yarn.lock"
 
+      # Signed with tizen.js (from the TizenBrew author) instead of `tizen package`, which hangs on CI waiting
+      # for a password. Author = our certificate, distributor = Tizen SDK public one (what Tizen 3-5.5 TVs accept).
       - name: Package (signature for Tizen 3-5.5 TVs)
         timeout-minutes: 10
         env:
-          APP_PATH: tizenbrew-app/TizenBrew
-          CERT: TizenBrew-Old
-          PASSWORD: ${{ secrets.TIZEN_AUTHOR_KEY_PW }}
+          KEY_PW: ${{ secrets.TIZEN_AUTHOR_KEY_PW }}
         run: |
-          expect ./package.exp || { cat "${GITHUB_WORKSPACE}/tizen-studio-data/cli/logs/cli.log" 2>/dev/null | tail -50; exit 1; }
+          npm install -g github:reisxd/tizen.js
+          D="${GITHUB_WORKSPACE}/tizen-studio/tools/certificate-generator/certificates/distributor/sdk-public"
+          mkdir -p tizenbrew-app/TizenBrew/release
+          tizenjs build tizenbrew-app/TizenBrew/.buildResult -t wgt -o tizenbrew-app/TizenBrew/release/TizenPSM.wgt             --author "${GITHUB_WORKSPACE}/tizen-studio-data/keystore/author/tizenbrew-author.p12" --authorPwd "$KEY_PW"             --distributor "$D/tizen-distributor-signer.p12" --distributorPwd tizenpkcs12passfordsigner
           ls -l tizenbrew-app/TizenBrew/release
-          mv tizenbrew-app/TizenBrew/release/*.wgt tizenbrew-app/TizenBrew/release/TizenPSM.wgt
+          unzip -l tizenbrew-app/TizenBrew/release/TizenPSM.wgt | grep -E "signature|config.xml|icon.png|index.html" | head
 
       - name: Keep the new author certificate
         if: env.NEW_CERT == '1'
