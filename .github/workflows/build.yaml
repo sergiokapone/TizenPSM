@@ -13,6 +13,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build
+  cancel-in-progress: true
+
 env:
   TIZEN_STUDIO_VER: 5.6
 
@@ -97,11 +101,13 @@ jobs:
           ${GITHUB_WORKSPACE}/tizen-studio/tools/ide/bin/tizen build-web -e ".*" -e "node_modules/*" -e "package*.json" -e "yarn.lock"
 
       - name: Package (signature for Tizen 3-5.5 TVs)
+        timeout-minutes: 10
         env:
           APP_PATH: tizenbrew-app/TizenBrew
           CERT: TizenBrew-Old
+          PASSWORD: ${{ secrets.TIZEN_AUTHOR_KEY_PW }}
         run: |
-          expect ./package.exp
+          expect ./package.exp || { cat "${GITHUB_WORKSPACE}/tizen-studio-data/cli/logs/cli.log" 2>/dev/null | tail -50; exit 1; }
           ls -l tizenbrew-app/TizenBrew/release
           mv tizenbrew-app/TizenBrew/release/*.wgt tizenbrew-app/TizenBrew/release/TizenPSM.wgt
 

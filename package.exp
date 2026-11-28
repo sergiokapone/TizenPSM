@@ -1,9 +1,13 @@
 #!/usr/bin/expect -f
-
-set timeout -1
+# Signs .buildResult into release/*.wgt. Answers any password prompt of the Tizen CLI, never waits forever.
+set timeout 300
 
 cd $env(APP_PATH)
 
 spawn $env(GITHUB_WORKSPACE)/tizen-studio/tools/ide/bin/tizen package -t wgt -o ./release -s $env(CERT) -- .buildResult
 
-expect eof
+expect {
+    -nocase -re "password\[^\r\n\]*:" { send -- "$env(PASSWORD)\r"; exp_continue }
+    timeout { puts "\n*** tizen package timed out ***"; exit 1 }
+    eof
+}
