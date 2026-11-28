@@ -110,6 +110,7 @@ class Client {
                     });
                 }
                 else {
+                    if (window.psmReveal) window.psmReveal();
                     this.context.dispatch({
                         type: 'SET_ERROR',
                         payload: {
@@ -176,6 +177,11 @@ class Client {
     }
 
     handleCanLaunchModules(payload) {
+        // nothing will be launched automatically: show the menu
+        if (!payload || (payload.type === 'autolaunch' && window.shouldDisableAutoLaunch)) {
+            if (window.psmReveal) window.psmReveal();
+        }
+
         const debugStatus = this.context.state.sharedData.debugStatus;
         debugStatus.webDebug = true;
         this.context.dispatch({
@@ -187,6 +193,7 @@ class Client {
             if (payload.type === 'autolaunch' && !window.shouldDisableAutoLaunch) {
                 const module = this.modules.find(mdl => mdl.fullName === payload.module);
                 if (!module) {
+                    if (window.psmReveal) window.psmReveal();
                     this.context.dispatch({
                         type: 'SET_ERROR',
                         payload: {
@@ -202,6 +209,9 @@ class Client {
                 for (const key of module.keys) {
                     tizen.tvinputdevice.registerKey(key);
                 }
+
+                // coming back to the menu from this module later must show the menu at once
+                try { sessionStorage.setItem('psmBooted', '1'); } catch (e) {}
 
                 this.send({
                     type: Events.LaunchModule,

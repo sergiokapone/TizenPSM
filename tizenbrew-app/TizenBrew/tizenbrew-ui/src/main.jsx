@@ -19,6 +19,7 @@ window.addEventListener('keydown', (e) => {
         }
     } else if (e.keyCode === 38) {
         window.shouldDisableAutoLaunch = true;
+        if (window.psmReveal) window.psmReveal();
     }
 });
 try {

@@ -1,3 +1,17 @@
+# TizenPSM
+
+A personal build of [TizenBrew](https://github.com/reisxd/TizenBrew) for a Samsung UE43RU7172 (Tizen 5.0):
+
+- own name and icon (clock, sun and cloud);
+- dark start screen: the menu is not flashed while TizenBrew restarts itself in debug mode and opens the autolaunch module; the menu appears only when it is needed (no autolaunch, an error, or the Up key held at start);
+- release built by `.github/workflows/build.yaml` and signed with its own author certificate (`signing/`).
+
+Install: TizenBrewInstaller -> "Install from GitHub" -> `sergiokapone/TizenPSM`. The package id stays `xvvl3S1bvH`, modules and settings in `/home/owner/share/tizenbrewConfig.json` are kept.
+
+Upstream README follows.
+
+---
+
 # 🍺 TizenBrew
 
 <p align="center">

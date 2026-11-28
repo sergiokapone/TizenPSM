@@ -22,6 +22,9 @@ export default function App() {
   window.state = context.state;
 
   useEffect(() => {
+    if (context.state.sharedData.error.message && window.psmReveal) window.psmReveal();
+  }, [context.state.sharedData.error.message]);
+  useEffect(() => {
     if (context.state.sharedData.error.disappear) {
       setTimeout(() => {
         context.dispatch({

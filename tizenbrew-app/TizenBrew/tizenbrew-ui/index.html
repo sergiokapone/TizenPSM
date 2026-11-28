@@ -4,10 +4,24 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TizenBrew</title>
+    <title>TizenPSM</title>
+    <style>
+      html, body { margin: 0; background: #05070c; }
+      #psm-boot { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #05070c;
+        color: #2c3852; font: 2vw Arial, sans-serif; text-align: center; padding-top: 46vh; box-sizing: border-box; z-index: 2147483647; }
+      body.boot #psm-boot { display: block; }
+    </style>
     <script type="text/javascript" src="$WEBAPIS/webapis/webapis.js"></script>
   </head>
-  <body>
+  <body class="boot">
+    <div id="psm-boot">TizenPSM</div>
+    <script>
+      /* TizenPSM: a dark screen instead of the menu while TizenBrew restarts itself in debug mode
+         and goes on to the autolaunch module. The menu is shown only when it is really needed. */
+      window.psmReveal = function () { document.body.className = ''; };
+      try { if (sessionStorage.getItem('psmBooted')) window.psmReveal(); } catch (e) {}
+      setTimeout(window.psmReveal, 20000);
+    </script>
     <div id="app"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
