@@ -99,10 +99,15 @@ jobs:
         run: |
           npm install -g github:reisxd/tizen.js
           D="${GITHUB_WORKSPACE}/tizen-studio/tools/certificate-generator/certificates/distributor/sdk-public"
-          mkdir -p tizenbrew-app/TizenBrew/release
-          tizenjs build tizenbrew-app/TizenBrew/.buildResult -t wgt -o tizenbrew-app/TizenBrew/release/TizenPSM.wgt             --author "${GITHUB_WORKSPACE}/tizen-studio-data/keystore/author/tizenbrew-author.p12" --authorPwd "$KEY_PW"             --distributor "$D/tizen-distributor-signer.p12" --distributorPwd tizenpkcs12passfordsigner
-          ls -l tizenbrew-app/TizenBrew/release
-          unzip -l tizenbrew-app/TizenBrew/release/TizenPSM.wgt | grep -E "signature|config.xml|icon.png|index.html" | head
+          OUT="${GITHUB_WORKSPACE}/tizenbrew-app/TizenBrew/release"
+          mkdir -p "$OUT"
+          cd tizenbrew-app/TizenBrew/.buildResult   # tizenjs always packs the CURRENT directory, whatever path is given
+          tizenjs build . -t wgt -o "$OUT/TizenPSM.wgt" --author "${GITHUB_WORKSPACE}/tizen-studio-data/keystore/author/tizenbrew-author.p12" --authorPwd "$KEY_PW" --distributor "$D/tizen-distributor-signer.p12" --distributorPwd tizenpkcs12passfordsigner
+          ls -l "$OUT"
+          unzip -l "$OUT/TizenPSM.wgt" > /tmp/list.txt
+          grep -E "signature|config.xml|icon.png|index.html" /tmp/list.txt || true
+          tail -1 /tmp/list.txt
+          test $(stat -c %s "$OUT/TizenPSM.wgt") -lt 60000000 || { echo "::error::package too big"; exit 1; }
 
       - name: Keep the new author certificate
         if: env.NEW_CERT == '1'
